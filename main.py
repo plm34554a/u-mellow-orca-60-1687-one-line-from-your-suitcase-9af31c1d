@@ -15,9 +15,12 @@ LINE = (
 
 
 def main():
-    # Gate guard: one line, 1-160 characters, never only whitespace.
+    # Gate guard: one visible line, 1-160 characters, no padding.
+    # Reject line breaks, tabs, and other control characters so a
+    # future edit cannot smuggle hidden formatting into entry.txt.
     assert 1 <= len(LINE) <= 160, len(LINE)
-    assert "\n" not in LINE and LINE.strip() == LINE
+    assert LINE.strip() == LINE
+    assert all(ch.isprintable() and ch not in "\r\n\t" for ch in LINE)
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     try:
         os.makedirs(out_dir, exist_ok=True)
